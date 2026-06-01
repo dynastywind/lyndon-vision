@@ -334,6 +334,7 @@ const avatar={
       cursor: grab;
       background: #000;
       user-select: none;
+      touch-action: pan-y;
     }
     .pano-viewport.grabbing { cursor: grabbing; }
     .pano-viewport img {
@@ -462,6 +463,7 @@ const avatar={
 
       // Pointer events (works for mouse + touch)
       vp.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
         cancelAnimationFrame(rafId);
         dragging = true;
         startX = e.clientX;
