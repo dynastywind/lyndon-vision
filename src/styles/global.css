@@ -128,14 +128,14 @@ hr {
   line-height: 0;
 }
 .brand img {
-  height: 44px;
+  height: 60px;
   width: auto;
   display: block;
   border-radius: 5px;             /* feels like a stamp on the dark wall */
   background: transparent;
 }
 @media (max-width: 600px) {
-  .brand img { height: 38px; }
+  .brand img { height: 50px; }
 }
 .brand .dot {                     /* legacy — kept for fallback if logo missing */
   width: 7px; height: 7px;
