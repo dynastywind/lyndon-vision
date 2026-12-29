@@ -759,13 +759,13 @@ export const photos: Photo[] = [
   {
     id: '2-023', title: 'The Red House',
     src: '/photos/2-023.jpg',
-    date: '2025-10-24', location: 'Glenorch, New Zealand',
+    date: '2025-10-24', location: 'Glenorchy, New Zealand',
     camera: 'Hasselblad X2D 100C',
     lens: 'XCD 35-75 @45mm',
     exposure: '1/750s · f/11 · ISO 64',
     category: 'Architecture',
     preset: 'architecture', palette: 'midnight', aspect: 'tall',
-    alt: 'The Red House, Glenorch — October 2025',
+    alt: 'The Red House, Glenorchy — October 2025',
   },
   {
     id: '2-024', title: 'Golden Gate Bridge',
@@ -1051,7 +1051,7 @@ export const photos: Photo[] = [
     alt: 'The University of Cambridge, Cambridge, UK — May 2025',
   },
   {
-    id: '2-050', title: 'Jinan Temple',
+    id: '2-050', title: 'Jing\'an Temple',
     src: '/photos/2-050.jpg',
     date: '2024-08-03', location: 'Shanghai, China',
     camera: 'Hasselblad X2D 100C',
@@ -1059,7 +1059,7 @@ export const photos: Photo[] = [
     exposure: '45s · f/22 · ISO 64',
     category: 'Street',
     preset: 'street', palette: 'midnight', aspect: 'tall',
-    alt: 'Jinan Temple, Shanghai, China — August 2024',
+    alt: 'Jing\'an Temple, Shanghai, China — August 2024',
   },
   {
     id: '2-051', title: 'Tranquility',
@@ -1425,7 +1425,7 @@ export const photos: Photo[] = [
     alt: 'The Mosque, Kuala Lumpur, Malaysia — February 2024',
   },
   {
-    id: '2-084', title: 'Petraos Twin Towers',
+    id: '2-084', title: 'Petronas Twin Towers',
     src: '/photos/2-084.jpg',
     date: '2024-02-15', location: 'Kuala Lumpur, Malaysia',
     camera: 'Sony A7R V',
@@ -1433,7 +1433,7 @@ export const photos: Photo[] = [
     exposure: '1/30s · f/4 · ISO 1000',
     category: 'Architecture',
     preset: 'architecture', palette: 'midnight', aspect: 'tall',
-    alt: 'Petraos Twin Towers, Kuala Lumpur, Malaysia — February 2024',
+    alt: 'Petronas Twin Towers, Kuala Lumpur, Malaysia — February 2024',
   },
   {
     id: '2-085', title: 'Hustle and Bustle',
@@ -1570,13 +1570,13 @@ export const photos: Photo[] = [
   {
     id: '4-007', title: 'Casual',
     src: '/photos/4-007.jpg',
-    date: '2025-10-17', location: 'Omaru, New Zealand',
+    date: '2025-10-17', location: 'Oamaru, New Zealand',
     camera: 'Hasselblad X2D 100C',
     lens: 'XCD 35-75 @40mm',
     exposure: '1/250s · f/8 · ISO 64',
     category: 'Portrait',
     preset: 'portrait', palette: 'rose', aspect: 'tall',
-    alt: 'Portrait, Omaru, October 2025',
+    alt: 'Portrait, Oamaru, October 2025',
   },
   {
     id: '4-008', title: 'The Pianist',
