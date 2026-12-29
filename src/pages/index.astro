@@ -4,6 +4,7 @@ import PhotoCard from '../components/PhotoCard.astro';
 import PlaceholderPhoto from '../components/PlaceholderPhoto.astro';
 import ObfuscatedEmail from '../components/ObfuscatedEmail.astro';
 import { photos, categories } from '../data/photos';
+import { requirePhoto, responsive } from '../lib/images';
 
 // Only show pills for categories that actually have photos in the catalog.
 const activeCategories = categories.filter((c) => photos.some((p) => p.category === c));
@@ -25,32 +26,23 @@ const years = [...new Set(
 // Replace with your real Formspree endpoint
 const FORMSPREE_ENDPOINT = 'https://formspree.io/f/xwvyqeje';
 
-// Hero background — set to a path under /public to use a real photo
+// Hero background — '/photos/<file>' for a file in src/assets/photos/
 // (recommended: 2560x1440 or larger, JPEG q=85). Leave undefined to use
 // the procedural SVG placeholder.
 const HERO_PHOTO: string | undefined = '/photos/forbidden-city.jpg';
 // Example:
 // const HERO_PHOTO = '/photos/hero-2560.jpg';
-const avatar={
-    id: 'small',
-    src: '/photos/small.jpg',
-    title: '',
-    category: '',
-    date: '2024-11-04', location: 'Shanghai, China',
-    camera: 'Apple iPhone 15 Pro Max',
-    lens: '120mm equiv. f/2.8',                         // 5× telephoto module
-    exposure: '1/6900s · f/2.8 · ISO 64',
-    preset: 'ocean', palette: 'sage', aspect: 'tall',
-    featured: true,
-    alt: 'Kelingking Beach from above, iPhone 15 Pro Max telephoto, November 2024',
-  }
+
+const hero = HERO_PHOTO ? await responsive(requirePhoto(HERO_PHOTO), [960, 1440, 1920, 2560]) : undefined;
+const pano = await responsive(requirePhoto('/photos/panorama.jpg'), [4000, 8000]);
+const portrait = await responsive(requirePhoto('/photos/small.jpg'), [480, 800, 1200]);
 ---
 <BaseLayout title="Lyndon Vision · Photography">
   {/* ── HERO ─────────────────────────────────────────────── */}
   <section class="hero" id="hero">
     <div class="hero-bg" aria-hidden="true">
-      {HERO_PHOTO
-        ? <img src={HERO_PHOTO} alt="" fetchpriority="high" decoding="async" />
+      {hero
+        ? <img {...hero} sizes="(max-width: 560px) 640px, max(100vw, 150vh)" alt="" fetchpriority="high" decoding="async" />
         : <PlaceholderPhoto preset="mountain" palette="midnight" seed="hero-2026" />}
     </div>
     <div class="container">
@@ -293,7 +285,8 @@ const avatar={
     <div class="pano-viewport" id="panoViewport">
       <img
         id="panoImg"
-        src="/photos/panorama.jpg"
+        {...pano}
+        sizes="max(385vh, 1960px)"
         alt="Panorama"
         draggable="false"
         loading="lazy"
@@ -501,11 +494,12 @@ const avatar={
         vp.classList.remove('grabbing');
       });
 
-      // Wheel horizontal scroll
+      // Horizontal wheel / trackpad swipe pans; vertical scrolling stays with the page
       vp.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
         e.preventDefault();
         cancelAnimationFrame(rafId);
-        setX(x - (e.deltaX || e.deltaY) * 1.2);
+        setX(x - e.deltaX * 1.2);
       }, { passive: false });
 
       // Keyboard (← →) when focused
@@ -564,9 +558,8 @@ from Aoraki / Mount Cook to West Lake, from the winds of California to the last 
             </div>
           </div>
         </div>
-        <div class="about-portrait reveal" aria-hidden="true">
-          <PhotoCard photo={avatar}/>
-          {/* <PlaceholderPhoto preset="portrait" palette="amber" seed="lyndon-self-2" /> */}
+        <div class="about-portrait reveal">
+          <img {...portrait} sizes="(max-width: 880px) 125vw, min(60vw, 760px)" alt="Lyndon holding a Hasselblad camera, the Shanghai skyline reflected in its lens" loading="lazy" decoding="async" />
         </div>
       </div>
     </div>

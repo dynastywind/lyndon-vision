@@ -42,6 +42,8 @@ lyndon-vision/
 │   │   ├── PhotoCard.astro       # overlay-on-hover card
 │   │   ├── PlaceholderPhoto.astro
 │   │   └── ObfuscatedEmail.astro # base64 + reverse + JS decode
+│   ├── assets/photos/            # original JPEGs, optimised at build time
+│   ├── lib/images.ts             # responsive image helper
 │   ├── data/photos.ts            # categories: Landscape · Portrait · Street · Nature · Architecture · Macro
 │   ├── layouts/BaseLayout.astro
 │   ├── pages/
@@ -51,24 +53,11 @@ lyndon-vision/
 └── README.md
 ```
 
-## Replacing placeholders with real photographs
+## Adding photographs
 
-1. Drop images into `public/photos/` (or `src/assets/photos/` for Astro
-   image optimisation).
-2. Add `src` to each entry in `src/data/photos.ts`:
-   ```ts
-   { id: 'l-001', title: 'Glacial Edge', src: '/photos/l-001.jpg', ... }
-   ```
-3. Update `src/components/PhotoCard.astro` so `<div class="img-wrap">`
-   uses a real `<img>` when `photo.src` is present:
-   ```astro
-   {photo.src
-     ? <img src={photo.src} alt={photo.title} loading="lazy" />
-     : <PlaceholderPhoto preset={photo.preset} palette={photo.palette} seed={photo.id} />
-   }
-   ```
-4. Consider Astro's `<Image />` from `astro:assets` for automatic
-   responsive `srcset` + lazy loading.
+Drop a JPEG into `src/assets/photos/` and add an entry with
+`src: '/photos/<file>'` to `src/data/photos.ts`. The build generates resized
+WebP versions automatically. See `ADDING_PHOTOS.md` for export settings.
 
 ## Customisation checklist
 

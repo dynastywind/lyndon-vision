@@ -1,6 +1,7 @@
 ---
 import PlaceholderPhoto from './PlaceholderPhoto.astro';
 import type { Photo } from '../data/photos';
+import { dimensions, findPhoto, responsive } from '../lib/images';
 
 export interface Props {
   photo: Photo;
@@ -22,10 +23,28 @@ const altText = photo.alt ?? `${photo.title}${photo.location ? ' — ' + photo.l
 
 // Normalise src into either undefined or { src, srcset?, sizes? }
 type ImgRef = { src: string; srcset?: string; sizes?: string };
-const img: ImgRef | undefined =
+let img: ImgRef | undefined =
   typeof photo.src === 'string'
     ? { src: photo.src }
     : photo.src;
+let fullSrc = img?.src ?? '';
+
+const original = typeof photo.src === 'string' ? findPhoto(photo.src) : undefined;
+if (original) {
+  // object-fit: cover renders the photo wider than the card when the photo is
+  // the wider of the two, so scale `sizes` by that overflow.
+  const { width, height } = dimensions(original);
+  const ratio = width / height;
+  const cardRatio = { wide: 4 / 3, tall: 3 / 4, square: 1, standard: 4 / 5 }[photo.aspect ?? 'standard'];
+  const k = Math.max(1, ratio / cardRatio);
+  const vw = (n: number) => `${Math.round(n * k)}vw`;
+  img = {
+    ...(await responsive(original, [480, 800, 960, 1200])),
+    sizes: `(max-width: 560px) ${vw(100)}, (max-width: 920px) ${vw(50)}, min(${vw(33)}, ${Math.round(400 * k)}px)`,
+  };
+  // Lightbox version: fetched only when the photo is opened.
+  fullSrc = (await responsive(original, [ratio >= 1 ? 2200 : 1600])).src;
+}
 ---
 <a class={`photo-card ${aspectClass}`}
   href={`#${photo.id}`}
@@ -38,7 +57,7 @@ const img: ImgRef | undefined =
   data-camera={photo.camera ?? ''}
   data-lens={photo.lens ?? ''}
   data-exposure={photo.exposure ?? ''}
-  data-src={img?.src ?? ''}
+  data-src={fullSrc}
   data-alt={altText}
   aria-label={altText}>
   <div class="img-wrap">

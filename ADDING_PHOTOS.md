@@ -7,12 +7,16 @@ to render fast and sharp on the web.
 ## TL;DR
 
 1. Export web JPEGs from your editor at the sizes recommended below.
-2. Drop the files into `public/photos/`.
+2. Drop the files into `src/assets/photos/`.
 3. Edit `src/data/photos.ts` and set the `src` field on each photo.
 4. (Optional) Set `HERO_PHOTO` near the top of `src/pages/index.astro`.
 5. `npm run dev` → check at `http://localhost:4321`.
 
 ## Step 1 — Export sizes
+
+**Short version: export one JPEG per photo, 2560 px on the long edge, q=85.**
+The build resizes it to WebP at several widths and the browser picks the right
+one; the JPEG itself is never served. The table below is background reading.
 
 You do **not** want to ship 100 MP JPEGs to the web. The browser only
 shows about 0.3 — 4 MP at most, depending on the slot. Anything more is
@@ -42,11 +46,6 @@ Why these numbers, given that your sensor is 60 — 100 MP:
   perceived quality plateaus. 80 — 85 is the sweet spot for online
   display.
 
-If you want cutting-edge compression: also export an **AVIF** version
-at quality 65 — 70. AVIF cuts size by another 30–50% versus JPEG with
-no visible loss. Use the `<picture>` pattern shown below to provide
-both with JPEG fallback.
-
 ### Lightroom Classic export preset
 
 ```
@@ -59,7 +58,7 @@ File Settings:
 Image Sizing:
   Resize to Fit: Long Edge
   Don't Enlarge: ✓
-  Long Edge:    2560 (or 1600 for cards)
+  Long Edge:    2560
   Resolution:   72 ppi   (irrelevant for web, just put 72)
 
 Output Sharpening:
@@ -71,13 +70,10 @@ Metadata:
   Remove Location Info: ✓ (privacy)
 ```
 
-Save it twice — once at long edge **2560** for hero/featured, once at
-**1600** for the standard grid.
-
 ### Capture One / Phocus equivalents
 
 Both have "Process Recipe" / "Output Recipe" with the same parameters.
-Save two recipes named `Web 2560 q85` and `Web 1600 q80`.
+Save one recipe named `Web 2560 q85`.
 
 ### macOS ImageMagick / sips one-liners
 
@@ -97,32 +93,13 @@ done
 
 ## Step 2 — Drop the files in
 
-Project layout:
-
-```
-public/photos/
-├── hero-2560.jpg
-├── l-001-1600.jpg
-├── l-001-2560.jpg
-├── l-001-800.jpg          ← optional, for srcset
-├── p-001-1600.jpg
-└── …
-```
-
-Naming convention (suggested): `{photo-id}-{long-edge-px}.jpg`. Keeps
-the relationship between source file and `photos.ts` entry obvious,
-and groups the responsive sizes for one photo together.
-
-For maximum simplicity you can also just drop one file per photo with
-no size suffix — the site won't generate a `srcset`, but it'll still
-work fine.
+One file per photo in `src/assets/photos/`, named after its `photos.ts` id
+(`1-001.jpg`, `2-014.jpg`, …). No size suffixes or extra versions needed.
 
 ## Step 3 — Wire it in `src/data/photos.ts`
 
-Each entry now accepts an optional `src` (and `alt`) field. Two forms
-are supported:
-
-### Simple — one image per photo
+Set `src` to `'/photos/<file>'`. The path is looked up in
+`src/assets/photos/` and optimised automatically:
 
 ```ts
 {
@@ -135,31 +112,10 @@ are supported:
   palette: 'midnight',    // still used as a fallback
   aspect: 'tall',
   featured: true,
-  src: '/photos/l-001-2560.jpg',
+  src: '/photos/l-001.jpg',
   alt: 'A receding glacier shelf at first light, Iceland, 2024',
 },
 ```
-
-### Responsive — let the browser pick the right size
-
-```ts
-{
-  id: 'l-001',
-  title: 'Glacial Edge',
-  // … rest unchanged …
-  src: {
-    src:    '/photos/l-001-2560.jpg',                              // largest, default
-    srcset: '/photos/l-001-800.jpg 800w, /photos/l-001-1600.jpg 1600w, /photos/l-001-2560.jpg 2560w',
-    sizes:  '(max-width: 600px) 100vw, (max-width: 920px) 50vw, 33vw',
-  },
-  alt: 'A receding glacier shelf at first light, Iceland, 2024',
-},
-```
-
-The `sizes` value tells the browser how big the `<img>` will be at
-each viewport breakpoint, so it can pick the smallest `srcset` entry
-that's still ≥ the displayed size. The default in `PhotoCard.astro`
-matches the 3-column grid this site uses.
 
 When `src` is undefined, the procedural SVG placeholder still renders
 — so you can ship the site with only some photos in place and fill in
@@ -173,7 +129,7 @@ Open `src/pages/index.astro`, find the line near the top:
 const HERO_PHOTO: string | undefined = undefined;
 ```
 
-Set it to the public path:
+Set it to a file in `src/assets/photos/`:
 
 ```ts
 const HERO_PHOTO = '/photos/hero-2560.jpg';
@@ -184,32 +140,21 @@ original tones don't have to be already-dark — just make sure the
 focal point is in the upper-middle of the frame so it isn't covered
 by the bottom-fade.
 
-## Step 5 — (Optional) advanced — Astro's `<Image />` pipeline
+## Step 5 — How the optimisation works
 
-For automatic AVIF/WebP generation and per-breakpoint resizing
-**without** pre-exporting multiple sizes, use Astro's built-in image
-pipeline:
+`src/lib/images.ts` runs every photo through Astro's image pipeline during
+`npm run build`. Settings, if you want to tune them:
 
-```astro
----
-// in PhotoCard.astro
-import { Image } from 'astro:assets';
-import myPhoto from '../assets/photos/l-001.jpg';   // imported as ESM
----
-<Image src={myPhoto} alt="…" widths={[800, 1600, 2400]} formats={['avif','webp','jpg']} />
-```
+| Slot          | Widths generated          | Where                 |
+| ------------- | ------------------------- | --------------------- |
+| Grid card     | 480 / 800 / 960 / 1200    | `PhotoCard.astro`     |
+| Lightbox      | 2200 (1600 for portrait)  | `PhotoCard.astro`     |
+| Hero          | 960 / 1440 / 1920 / 2560  | `pages/index.astro`   |
+| Panorama      | 4000 / 8000               | `pages/index.astro`   |
+| About portrait| 480 / 800 / 1200          | `pages/index.astro`   |
 
-Caveats:
-- Photos must live in `src/assets/`, not `public/`, and be imported
-  via ESM (`import x from '../assets/...'`).
-- Astro will sharp-process them at build time — for 100 MP source
-  files this can be slow and RAM-hungry, so I'd recommend exporting
-  a 2560-edge master from Lightroom first and feeding that to Astro.
-- Adds a build-time dependency on `sharp`.
-
-For a portfolio of ≤ 50 photos, the manual `public/` workflow above is
-simpler and faster. Switch to the Astro pipeline only when you hit
-~hundreds of images.
+Results are cached in `node_modules/.astro`, so only new photos are processed
+on later builds.
 
 ## Step 6 — Sanity check
 
@@ -219,25 +164,22 @@ npm run dev       # http://localhost:4321
 
 Open DevTools → Network → Img. Check:
 
-- Each card image is **< 500 KB** (cards) or **< 1 MB** (hero)
+- Card images are mostly **under 300 KB**, the hero under 600 KB
 - The right size is being served at each viewport (resize the
   window — the browser should swap to a smaller srcset entry)
-- `Content-Type` is `image/jpeg` (or `image/avif`)
+- In a production build (`npm run build && npm run preview`), images are `image/webp`
 - Lazy-loaded cards don't fetch until you scroll near them
 
-If a card is downloading a 5 MB original, you forgot to set `src`
-to the resized export.
+If a card is downloading the full original, check that the file is in
+`src/assets/photos/` and not `public/photos/`.
 
 ## Reference: my recommended pipeline
 
 For someone shooting Hasselblad X2D / Sony A7R V at 60—100 MP:
 
 1. **Cull and edit at full resolution** in Capture One / Lightroom.
-2. Export **two web JPEGs** per chosen photo:
-   - `{id}-2560.jpg` at q=85, long edge 2560 (used for hero/featured)
-   - `{id}-1600.jpg` at q=80, long edge 1600 (used for grid cards)
-3. Drop both into `public/photos/`, reference the larger from `src.src`
-   and both in `src.srcset` if you want bandwidth savings on phones.
+2. Export **one web JPEG** per chosen photo: long edge 2560, q=85.
+3. Drop it into `src/assets/photos/` and set `src` in `photos.ts`.
 4. Keep the print-ready full-resolution versions in your archive,
    never the website. The website is for *deciding to email you* — not
    for delivering high-quality reproductions.

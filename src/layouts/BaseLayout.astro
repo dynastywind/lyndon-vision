@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import { requirePhoto } from '../lib/images';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 
@@ -11,6 +13,14 @@ const {
   title = 'Lyndon Vision · Photography',
   description = "Lyndon's photography portfolio — landscapes, portraits, street, architecture, macro.",
 } = Astro.props;
+
+// Social platforms need absolute URLs; the origin comes from `site` in astro.config.mjs.
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const share = await getImage({
+  src: requirePhoto('/photos/forbidden-city.jpg'),
+  width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 82,
+});
+const shareUrl = new URL(share.src, Astro.site).href;
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -20,6 +30,7 @@ const {
   <meta name="description" content={description} />
   <meta name="theme-color" content="#0a0a0a" />
   <title>{title}</title>
+  <link rel="canonical" href={pageUrl} />
 
   {/* Favicons — derived from the camera-icon portion of logo.png */}
   <link rel="icon" type="image/svg+xml" href="/lv-favicon.svg" />
@@ -29,12 +40,17 @@ const {
   <meta property="og:type" content="website" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:image" content="/lv-mark.png" />
+  <meta property="og:url" content={pageUrl} />
+  <meta property="og:image" content={shareUrl} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ornate eaves of the Forbidden City against a deep blue sky" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="/lv-mark.png" />
+  <meta name="twitter:image" content={shareUrl} />
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" />
   <style is:inline>
     html { scroll-behavior: smooth; }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
