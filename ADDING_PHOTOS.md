@@ -140,6 +140,12 @@ original tones don't have to be already-dark — just make sure the
 focal point is in the upper-middle of the frame so it isn't covered
 by the bottom-fade.
 
+## Panoramas (The Long Frame)
+
+Export the panorama about 8000px wide, put it in `src/assets/photos/`, and add
+an entry to `PANORAMAS` near the top of `src/pages/index.astro`. Strips appear
+in the order listed.
+
 ## Step 5 — How the optimisation works
 
 `src/lib/images.ts` runs every photo through Astro's image pipeline during

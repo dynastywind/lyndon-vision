@@ -521,6 +521,17 @@ export const photos: Photo[] = [
     preset: 'forest', palette: 'midnight', aspect: 'wide',
     alt: 'Plum Blossom, Hangzhou, China — February 2020',
   },
+  {
+    id: '1-040', title: 'Meili Under Stars',
+    src: '/photos/1-040.jpg',
+    date: '2026-11-18', location: 'Deqin, China',
+    camera: 'Hasselblad X2D 100C',
+    lens: 'XCD 35-75 @60mm',
+    exposure: '2s · f/4 · ISO 800',
+    category: 'Nature',
+    preset: 'mountain', palette: 'midnight', aspect: 'wide',
+    alt: 'Meili Snow Mountain under a starry sky above a lit village, Deqin, China — November 2026',
+  },
 
   // ── 2-xxx · Architecture ───────────────────────────────────────────
 
@@ -1445,6 +1456,39 @@ export const photos: Photo[] = [
     category: 'Street',
     preset: 'street', palette: 'midnight', aspect: 'wide',
     alt: 'Hustle and Bustle, Taipei — January 2026',
+  },
+  {
+    id: '2-086', title: 'Sumtseling Monastery',
+    src: '/photos/2-086.jpg',
+    date: '2026-11-19', location: 'Shangri-La, China',
+    camera: 'Hasselblad X2D 100C',
+    lens: 'XCD 35-75 @35mm',
+    exposure: '1s · f/32 · ISO 64',
+    category: 'Architecture',
+    preset: 'architecture', palette: 'midnight', aspect: 'wide',
+    alt: 'Sumtseling Monastery reflected in the lake at sunset, Shangri-La, China — November 2026',
+  },
+  {
+    id: '2-087', title: 'City Wall at Dusk',
+    src: '/photos/2-087.jpg',
+    date: '2026-12-04', location: 'Xi\'an, China',
+    camera: 'Hasselblad X2D 100C',
+    lens: 'XCD 35-75 @35mm',
+    exposure: '2s · f/6.8 · ISO 64',
+    category: 'Architecture',
+    preset: 'architecture', palette: 'midnight', aspect: 'wide',
+    alt: 'Corner tower of the Xi\'an City Wall lit up at dusk, China — December 2026',
+  },
+  {
+    id: '2-088', title: 'Bell Tower at Night',
+    src: '/photos/2-088.jpg',
+    date: '2026-12-02', location: 'Xi\'an, China',
+    camera: 'Hasselblad X2D 100C',
+    lens: 'XCD 35-75 @35mm',
+    exposure: '2s · f/11 · ISO 64',
+    category: 'Architecture',
+    preset: 'architecture', palette: 'midnight', aspect: 'wide',
+    alt: 'Xi\'an Bell Tower lit up at night behind traffic light trails, China — December 2026',
   },
 
 
