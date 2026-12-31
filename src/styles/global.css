@@ -337,6 +337,8 @@ hr {
 }
 .photo-grid > .span-2 { grid-column: span 2; }
 .photo-grid > .tall { grid-row: span 2; }
+/* Three-column layout: cards fill their grid cell, so tall ones end level with their neighbours */
+@media (min-width: 921px) { .photo-grid > .photo-card { align-self: stretch; justify-self: stretch; } }
 @media (max-width: 920px) { .photo-grid { grid-template-columns: repeat(2, 1fr); } .photo-grid > .span-2, .photo-grid > .tall { grid-column: auto; grid-row: auto; } }
 @media (max-width: 560px) { .photo-grid { grid-template-columns: 1fr; } }
 

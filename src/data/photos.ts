@@ -530,6 +530,7 @@ export const photos: Photo[] = [
     exposure: '2s · f/4 · ISO 800',
     category: 'Nature',
     preset: 'mountain', palette: 'midnight', aspect: 'wide',
+    featured: true,
     alt: 'Meili Snow Mountain under a starry sky above a lit village, Deqin, China — November 2026',
   },
 
@@ -1466,6 +1467,7 @@ export const photos: Photo[] = [
     exposure: '1s · f/32 · ISO 64',
     category: 'Architecture',
     preset: 'architecture', palette: 'midnight', aspect: 'wide',
+    featured: true,
     alt: 'Sumtseling Monastery reflected in the lake at sunset, Shangri-La, China — November 2026',
   },
   {
